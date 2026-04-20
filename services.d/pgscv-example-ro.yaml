@@ -1,0 +1,19 @@
+## Example pgscv service for a PostgreSQL reader endpoint (RO replica)
+## Same as pgscv-example-rw but pointing to a reader endpoint (use a different port)
+
+services:
+  pgscv-example-ro:
+    image: ghcr.io/diegodaf/pgscv.dba:latest
+    container_name: pgscv-example-ro
+    restart: unless-stopped
+    volumes:
+      - ./../config/pgscv-example-ro.yaml:/etc/pgscv.yaml:ro
+      - ./../secrets/example-ro.conn:/run/secrets/example-ro.conn:ro
+      - ${SSH_KEY_PATH}:/run/secrets/ssh_key:ro
+    command: ["--config-file=/etc/pgscv.yaml"]
+    network_mode: host
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.50'

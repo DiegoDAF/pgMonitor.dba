@@ -1,0 +1,149 @@
+## YACE (Yet Another CloudWatch Exporter) config
+## https://github.com/prometheus-community/yet-another-cloudwatch-exporter
+##
+## Exports CloudWatch RDS/Aurora metrics to Prometheus (long-term retention).
+## Uses static config because AWS IAM user requires tag:GetResources for discovery.
+##
+## Copy to config/yace.yaml and add one entry per instance you want to monitor.
+
+apiVersion: v1alpha1
+sts-region: us-east-1
+
+static:
+  ## One static job per DBInstanceIdentifier (rinse and repeat for each instance)
+  - name: example-prod-rw
+    namespace: AWS/RDS
+    regions:
+      - us-east-1
+    dimensions:
+      - name: DBInstanceIdentifier
+        value: example-prod-instance-1
+    metrics: &rds-metrics
+      ## CPU & compute
+      - name: CPUUtilization
+        statistics: [Average, Maximum]
+        period: 60
+        length: 300
+        nilToZero: true
+      ## Memory
+      - name: FreeableMemory
+        statistics: [Average, Minimum]
+        period: 60
+        length: 300
+        nilToZero: true
+      - name: SwapUsage
+        statistics: [Average]
+        period: 60
+        length: 300
+        nilToZero: true
+      ## Connections
+      - name: DatabaseConnections
+        statistics: [Average, Maximum]
+        period: 60
+        length: 300
+        nilToZero: true
+      ## IOPS & throughput
+      - name: ReadIOPS
+        statistics: [Average]
+        period: 60
+        length: 300
+        nilToZero: true
+      - name: WriteIOPS
+        statistics: [Average]
+        period: 60
+        length: 300
+        nilToZero: true
+      - name: ReadThroughput
+        statistics: [Average]
+        period: 60
+        length: 300
+        nilToZero: true
+      - name: WriteThroughput
+        statistics: [Average]
+        period: 60
+        length: 300
+        nilToZero: true
+      - name: DiskQueueDepth
+        statistics: [Average, Maximum]
+        period: 60
+        length: 300
+        nilToZero: true
+      ## Latency
+      - name: ReadLatency
+        statistics: [Average, Maximum]
+        period: 60
+        length: 300
+        nilToZero: true
+      - name: WriteLatency
+        statistics: [Average, Maximum]
+        period: 60
+        length: 300
+        nilToZero: true
+      - name: CommitLatency
+        statistics: [Average, Maximum]
+        period: 60
+        length: 300
+        nilToZero: true
+      ## Storage
+      - name: FreeLocalStorage
+        statistics: [Average, Minimum]
+        period: 300
+        length: 600
+        nilToZero: true
+      - name: VolumeBytesUsed
+        statistics: [Average]
+        period: 300
+        length: 600
+        nilToZero: true
+      ## Network
+      - name: NetworkReceiveThroughput
+        statistics: [Average]
+        period: 60
+        length: 300
+        nilToZero: true
+      - name: NetworkTransmitThroughput
+        statistics: [Average]
+        period: 60
+        length: 300
+        nilToZero: true
+      ## Replication
+      - name: AuroraReplicaLag
+        statistics: [Average, Maximum]
+        period: 60
+        length: 300
+        nilToZero: true
+      - name: ReplicaLag
+        statistics: [Average, Maximum]
+        period: 60
+        length: 300
+        nilToZero: true
+      ## Health
+      - name: Deadlocks
+        statistics: [Sum]
+        period: 300
+        length: 600
+        nilToZero: true
+      - name: BufferCacheHitRatio
+        statistics: [Average]
+        period: 60
+        length: 300
+        nilToZero: true
+      - name: EngineUptime
+        statistics: [Average]
+        period: 300
+        length: 600
+        nilToZero: true
+      - name: MaximumUsedTransactionIDs
+        statistics: [Average]
+        period: 300
+        length: 600
+        nilToZero: true
+
+  ## Additional instances can reuse the metrics list via YAML anchor:
+  # - name: example-prod-ro
+  #   namespace: AWS/RDS
+  #   regions: [us-east-1]
+  #   dimensions:
+  #     - name: DBInstanceIdentifier
+  #       value: example-prod-instance-1-us-east-1a
+  #   metrics: *rds-metrics

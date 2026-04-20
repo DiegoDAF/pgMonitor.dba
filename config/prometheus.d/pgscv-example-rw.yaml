@@ -1,0 +1,8 @@
+## Example Prometheus target for pgscv-example-rw
+## Duplicate as pgscv-<name>-rw.yaml for each instance you monitor
+
+- targets:
+    - 'localhost:9891'
+  labels:
+    instance: example-prod-rw
+    alias: example-rw

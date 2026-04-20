@@ -1,0 +1,37 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['localhost:9100']
+        labels:
+          instance: node-exporter-host
+          alias: node
+
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['localhost:8080']
+        labels:
+          instance: cadvisor-host
+          alias: cadvisor
+
+  ## pgscv targets — each file in prometheus.d/pgscv-*.yaml is picked up automatically
+  ## See config/prometheus.d/pgscv-example-{rw,ro}.yaml for the format
+  - job_name: 'pgscv'
+    scrape_interval: 30s
+    scrape_timeout: 25s
+    file_sd_configs:
+      - files:
+          - '/etc/prometheus/prometheus.d/pgscv-*.yaml'
+        refresh_interval: 30s
+
+  ## YACE — CloudWatch metrics exporter (long-term retention of AWS metrics)
+  - job_name: 'yace'
+    scrape_interval: 300s                                                ## match YACE scraping-interval
+    scrape_timeout: 60s
+    static_configs:
+      - targets: ['localhost:5000']
+        labels:
+          instance: yace-cloudwatch

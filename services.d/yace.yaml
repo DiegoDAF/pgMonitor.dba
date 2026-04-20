@@ -1,0 +1,21 @@
+services:
+  yace:
+    image: quay.io/prometheuscommunity/yet-another-cloudwatch-exporter:latest
+    container_name: yace
+    restart: unless-stopped
+    command:
+      - --config.file=/tmp/config.yml
+      - --listen-address=:5000
+      - --scraping-interval=300                                          ## 5 min — CloudWatch 1-min resolution costs $$
+    volumes:
+      - ./../config/yace.yaml:/tmp/config.yml:ro
+    environment:
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_DEFAULT_REGION=us-east-1
+    network_mode: host
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.50'

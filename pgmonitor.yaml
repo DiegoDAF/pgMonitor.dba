@@ -1,0 +1,25 @@
+##
+##   Load everything from separated individual files.
+##
+
+include:
+  - ./network.d/localprom.yaml                                        ## Network config
+  - ./volumes.d/grafana-vol.yaml                                      ## Disk for Grafana data (bind mount)
+  - ./volumes.d/prometheus-vol.yaml                                   ## Disk for Prometheus data (bind mount)
+
+  ## Core services
+  - ./services.d/prometheus.yaml                                      ## Prometheus service
+  - ./services.d/grafana.yaml                                         ## Grafana service
+  - ./services.d/node_exporter.yaml                                   ## host OS metrics
+  - ./services.d/cadvisor.yaml                                        ## Container Advisor
+
+  ## CloudWatch metrics exporter (YACE) — preserves AWS metrics in Prometheus long-term
+  - ./services.d/yace.yaml                                            ## YACE CloudWatch exporter :5000
+
+  ## Alerting (uncomment when ready)
+  #- ./services.d/alertmanager.yaml                                   ## Alertmanager service
+
+  ## PostgreSQL monitoring with pgscv — duplicate the example files for each DB
+  ## See pgscv.dba (https://github.com/DiegoDAF/pgscv.dba) for the custom fork with SSH tunnel support
+  - ./services.d/pgscv-example-rw.yaml                                ## example writer endpoint :9891
+  - ./services.d/pgscv-example-ro.yaml                                ## example reader endpoint :9920

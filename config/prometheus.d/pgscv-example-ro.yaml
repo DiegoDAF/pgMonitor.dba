@@ -1,0 +1,6 @@
+## Example Prometheus target for pgscv-example-ro
+- targets:
+    - 'localhost:9920'
+  labels:
+    instance: example-prod-ro
+    alias: example-ro

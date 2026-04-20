@@ -1,0 +1,20 @@
+## Example pgscv service for a PostgreSQL writer endpoint with SSH tunnel
+## Duplicate this file as pgscv-<name>.yaml for each database you want to monitor
+## Uses pgscv.dba image (https://github.com/DiegoDAF/pgscv.dba)
+
+services:
+  pgscv-example-rw:
+    image: ghcr.io/diegodaf/pgscv.dba:latest                           ## public pgscv fork with SSH tunnel support
+    container_name: pgscv-example-rw
+    restart: unless-stopped
+    volumes:
+      - ./../config/pgscv-example-rw.yaml:/etc/pgscv.yaml:ro           ## pgscv config (see config/pgscv-example-rw.yaml)
+      - ./../secrets/example-rw.conn:/run/secrets/example-rw.conn:ro   ## PostgreSQL connection string (gitignored)
+      - ${SSH_KEY_PATH}:/run/secrets/ssh_key:ro                        ## SSH private key for tunnel (set in .env)
+    command: ["--config-file=/etc/pgscv.yaml"]
+    network_mode: host
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.50'

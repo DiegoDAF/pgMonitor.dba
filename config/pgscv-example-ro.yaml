@@ -1,0 +1,32 @@
+## Example pgscv config for a PostgreSQL reader endpoint (RO replica)
+## Same structure as pgscv-example-rw.yaml but different port and readonly endpoint
+
+listen_address: 0.0.0.0:9920                                        ## use 9920-9949 range for RO services
+no_track_mode: false
+skip_conn_error_mode: true
+
+pooler:
+  max_conns: 5
+  min_conns: 2
+  min_idle_conns: 2
+
+cache:
+  type: "in-memory"
+  ttl: 60s
+  collectors:
+    postgres/indexes:
+      ttl: 15m
+    postgres/tables:
+      ttl: 15m
+    postgres/statements:
+      ttl: 5m
+
+services:
+  "example-db-ro:5432":
+    service_type: "postgres"
+    conninfo_file: "/run/secrets/example-ro.conn"                   ## RO endpoint connection string
+    ssh_tunnel:
+      host: "jump-host.example.com"
+      port: 22
+      user: "monitoring"
+      private_key: "/run/secrets/ssh_key"
